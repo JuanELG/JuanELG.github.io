@@ -8,8 +8,8 @@
 <path d="M122 142C116 62 158 22 220 22S324 62 318 142C310 104 292 82 262 78C236 74 204 74 178 78C148 82 130 104 122 142Z" fill="#8d5a45"/>
 <path d="M122 152C130 176 142 184 158 184C180 184 192 176 220 176S260 184 282 184C298 184 310 176 318 152V172C318 234 272 272 220 272S122 234 122 172Z" fill="#b4562c"/>
 <path d="M184 202C200 194 240 194 256 202C252 228 238 236 220 236S188 228 184 202Z" fill="#7a2b1c"/><path d="M186 201C202 194 238 194 254 201C252 209 246 211 220 211S188 209 186 201Z" fill="#fff"/>
-<path d="M210 146C206 158 208 166 220 166S234 158 230 146Z" fill="#e39f7b"/>
-<circle cx="178" cy="134" r="9" fill="#1d1130"/><circle cx="262" cy="134" r="9" fill="#1d1130"/>
-<path d="M160 112Q178 100 196 110M244 110Q262 100 280 112" fill="none" stroke="#6d4030" stroke-width="8" stroke-linecap="round"/>
+<g class="face"><path d="M210 146C206 158 208 166 220 166S234 158 230 146Z" fill="#e39f7b"/>
+<g class="eyes"><circle cx="178" cy="134" r="9" fill="#1d1130"/><circle cx="262" cy="134" r="9" fill="#1d1130"/></g>
+<path d="M160 112Q178 100 196 110M244 110Q262 100 280 112" fill="none" stroke="#6d4030" stroke-width="8" stroke-linecap="round"/></g>
 <path d="M176 318V366M264 318V366" stroke="#f3e8fb" stroke-width="7" stroke-linecap="round"/>
 </svg>

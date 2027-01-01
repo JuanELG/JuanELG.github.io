@@ -34,14 +34,15 @@ img { display: block; }
 .skip { position: absolute; left: var(--gutter); top: -80px; z-index: 2; background: #fff; color: var(--ink); padding: 12px 18px; font-weight: 700; }
 .skip:focus { top: 10px; }
 
-.button { display: inline-flex; align-items: center; min-height: 48px; padding: 10px 22px; border-radius: 6px; background: #fff; color: var(--ink); font-weight: 700; text-decoration: none; }
-.button:hover { background: var(--ink); color: #fff; }
-.button.quiet { background: none; color: #fff; border: 2px solid #fff; }
-.button.quiet:hover { background: #fff; color: var(--ink); }
+.button { display: inline-flex; align-items: center; min-height: 48px; padding: 10px 22px; border-radius: 6px; background: #fff; color: var(--ink); font-weight: 700; text-decoration: none; box-shadow: 0 5px 0 var(--strip); transition: transform .12s, box-shadow .12s; }
+.button:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--strip); }
+.button:active { transform: translateY(5px); box-shadow: 0 0 0 var(--strip); }
+.button.quiet { background: none; color: #fff; border: 2px solid #fff; box-shadow: none; }
+.button.quiet:hover { box-shadow: none; background: #fff; color: var(--ink); }
 
 /* Select screen ---------------------------------------------------------- */
 
-.select-screen { background: var(--field); color: #fff; transition: background-color .35s; }
+.select-screen { position: relative; isolation: isolate; background: var(--field); color: #fff; transition: background-color .35s; }
 
 .top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 26px; padding: 10px var(--gutter); font-weight: 700; }
 .name { margin-right: auto; font-size: 19px; }
@@ -87,19 +88,63 @@ html:not(.js) .art { max-height: 420px; width: auto; }
 .game { --ratio: 1; }
 .game[data-game="mexican-ninja"] { --ratio: 1.75; }
 
-/* Plays only after the visitor picks a game: the art wipes in from the roster side. */
-.picked .selected .art { animation: wipe .35s cubic-bezier(.2, .8, .2, 1); }
-@keyframes wipe { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+/* Feel --------------------------------------------------------------------
+   Everything that moves. prefers-reduced-motion switches all of it off. */
 
-/* White sections --------------------------------------------------------- */
+@media (pointer: fine) {
+  body { cursor: url(../img/cursor.svg) 4 3, auto; }
+  a, button, .hoodie { cursor: url(../img/cursor-active.svg) 4 3, pointer; }
+}
 
-.band { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 28px 48px; padding: clamp(52px, 7vw, 96px) var(--gutter) 0; max-width: 1400px; margin: auto; }
-.band h2 { font-size: clamp(27px, 2.7vw, 38px); line-height: 1.1; }
+.particles { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+/* feel.js moves --tilt-x and --tilt-y between -1 and 1 with the pointer. */
+.js .art {
+  transform: perspective(1200px) rotateY(calc(var(--tilt-x, 0) * 6deg)) rotateX(calc(var(--tilt-y, 0) * -4.5deg));
+  box-shadow: calc(14px - var(--tilt-x, 0) * 10px) calc(14px - var(--tilt-y, 0) * 8px) 0 var(--strip);
+}
+.roster img { transition: transform .2s cubic-bezier(.3, 1.8, .5, 1), opacity .2s; }
+.roster button:hover img { transform: translateY(-4px) scale(1.04); }
+.roster button:active img { transform: scale(.94); }
+
+/* After a pick: the art lands with a bounce and the title slides in. */
+.picked .selected .art { animation: land .5s cubic-bezier(.2, 1.5, .4, 1); }
+.picked .selected .info h2, .picked .selected .info h2 ~ * { animation: slide .35s cubic-bezier(.2, .8, .2, 1) backwards; }
+.picked .selected .info h2 ~ * { animation-delay: .07s; }
+@keyframes land { from { scale: .8; rotate: -5deg; } }
+@keyframes slide { from { translate: -36px 0; opacity: 0; } }
+
+/* The new colour opens as a circle from the chosen thumbnail. */
+::view-transition { pointer-events: none; }
+.opening body * { transition: none !important; }
+.opening::view-transition-old(root) { animation: none; }
+.opening::view-transition-new(root) { animation: open .5s cubic-bezier(.4, 0, .2, 1); mix-blend-mode: normal; }
+@keyframes open { from { clip-path: circle(0 at var(--from-x) var(--from-y)); } to { clip-path: circle(150vmax at var(--from-x) var(--from-y)); } }
+
+.hoodie .eyes { translate: var(--look-x, 0) var(--look-y, 0); animation: blink 5s infinite; transform-origin: 220px 134px; }
+.hoodie .face { translate: calc(var(--look-x, 0px) * .6) calc(var(--look-y, 0px) * .6); }
+@keyframes blink { 0%, 96%, 100% { transform: none; } 98% { transform: scaleY(.1); } }
+
+/* Sections --------------------------------------------------------- */
+
+.band { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 28px 48px; padding: clamp(52px, 7vw, 96px) max(var(--gutter), 50% - 650px); }
+.band h2 { font-size: clamp(27px, 2.7vw, 38px); line-height: 1.1; color: var(--field); transition: color .35s; }
+.skills { background: var(--field); color: #fff; transition: background-color .35s; }
+.skills h2 { color: #fff; }
 .band p, .band dd { max-width: 62ch; }
 .more ul, .skills dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; }
 .more h3, .skills dt { margin-bottom: 4px; }
-.jobs { padding-bottom: clamp(52px, 7vw, 96px); }
-.jobs li { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0 32px; padding-bottom: 24px; }
+
+/* Experience is a level track: it fills with the game's colour as you scroll. */
+.jobs ol { position: relative; padding-left: 34px; }
+.jobs ol::before, .jobs ol::after { content: ""; position: absolute; left: 5px; top: 8px; bottom: 40px; width: 4px; border-radius: 2px; background: #e4e1ea; }
+.jobs ol::after { background: var(--field); transform-origin: top; }
+.jobs li::before { content: ""; position: absolute; left: -34px; top: 5px; width: 14px; height: 14px; border-radius: 50%; background: var(--field); border: 3px solid #fff; box-shadow: 0 0 0 2px var(--field); z-index: 1; }
+@supports (animation-timeline: view()) {
+  .jobs ol::after { animation: fill linear both; animation-timeline: view(); animation-range: entry 30% exit 10%; }
+  @keyframes fill { from { transform: scaleY(0); } }
+}
+.jobs li { position: relative; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0 32px; padding-bottom: 24px; }
 .jobs li:last-child { padding-bottom: 0; }
 .when { line-height: 1.45; font-variant-numeric: tabular-nums; }
 
@@ -109,7 +154,7 @@ html:not(.js) .art { max-height: 420px; width: auto; }
 .contact h1, .contact h2 { font-size: clamp(30px, 4vw, 56px); line-height: 1.06; }
 .contact p { margin-top: 18px; max-width: 46ch; }
 .links { display: flex; flex-wrap: wrap; gap: 12px; }
-.contact img { width: min(100%, 440px); height: auto; justify-self: center; }
+.contact img, .contact .hoodie { width: min(100%, 440px); height: auto; justify-self: center; }
 footer { background: var(--strip); color: #fff; padding: 18px var(--gutter); font-size: 15px; transition: background-color .35s; }
 
 /* 404 */
@@ -129,7 +174,7 @@ footer { background: var(--strip); color: #fff; padding: 18px var(--gutter); fon
   .intro { grid-template-columns: minmax(0, 1fr); padding-bottom: 18px; }
   .js .games { grid-template: "art" clamp(230px, 66vw, 420px) "roster" auto "info" auto / minmax(0, 1fr); }
   .js .art-frame { margin: 0 calc(var(--gutter) + 4px) 24px var(--gutter); }
-  .js .art { box-shadow: 8px 8px 0 var(--strip); }
+  .js .art { box-shadow: 8px 8px 0 var(--strip); transform: none; }
   .js .roster { gap: 8px; padding-block: 10px; }
   .roster img { aspect-ratio: 1.35; border-width: 3px; }
   .roster span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the title sits right below */
@@ -139,10 +184,11 @@ footer { background: var(--strip); color: #fff; padding: 18px var(--gutter); fon
   .more ul, .skills dl { gap: 24px; }
   .jobs li { grid-template-columns: minmax(0, 1fr); }
   .contact > div { padding-bottom: 0; }
-  .contact img { width: min(78%, 320px); }
+  .contact img, .contact .hoodie { width: min(78%, 320px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  .button:hover, .roster button:hover img { transform: none; }
 }
