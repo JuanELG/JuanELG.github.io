@@ -7,6 +7,7 @@ Portfolio of Juan Leal, Unity and C# game engineer. Plain HTML, CSS and JavaScri
 | `index.html` | All the content, including every game |
 | `css/site.css` | Styles; each game's two colours are at the top |
 | `js/selector.js` | Game selector: selection, keyboard and shareable links |
+| `js/feel.js` | Decoration: particles, tilt and the contact character |
 | `404.html` | Page for missing addresses |
 | `tools/` | Script that renders the share image |
 | `tests/` | Browser tests |

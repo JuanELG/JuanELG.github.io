@@ -29,10 +29,21 @@ La idea se parece a Unity: el HTML son los datos, el CSS es la vista y el atribu
 
 **Para agregar un juego:** una línea de colores en `css/site.css`, y un botón y un `article` en `index.html`.
 
+### Animaciones y sensación de juego
+
+Todo lo decorativo está en `js/feel.js`. Si ese archivo falla, el sitio funciona igual.
+
+- **Cambio de juego:** el color nuevo se abre como un círculo desde la miniatura elegida. Lo hace el navegador con View Transitions: toma una foto de la página antes y después, y el CSS anima el paso de una a otra. En navegadores sin esa función, el fondo cambia con un fundido.
+- **Arte:** se inclina hacia el puntero. El valor se acerca al objetivo un poco en cada cuadro, multiplicado por el tiempo transcurrido, igual que un suavizado con `Time.deltaTime` en Unity. Así se siente igual a 60 o a 144 Hz.
+- **Partículas:** un `canvas` con un máximo de 34, con forma y color propios de cada juego. El puntero las empuja. Se reutilizan al salir de la pantalla en lugar de crear nuevas, como un object pool, y el ciclo se detiene cuando esa sección no está a la vista.
+- **Puntero propio:** es una imagen de cursor del CSS, no un elemento que persigue al ratón, para que no tenga retraso. Si el navegador no la admite, usa el normal.
+- **En móvil:** se cambia de juego deslizando el arte.
+- **Alternativa descartada:** una librería de animación como GSAP. Lo que se necesitaba cabe en un archivo corto.
+
 ## 4. Accesibilidad
 
 - El selector sigue el patrón de pestañas de la W3C: Tab entra una vez, las flechas cambian de juego, Inicio y Fin van a los extremos.
-- Con "reducir movimiento" activado en el sistema no hay animaciones.
+- Con "reducir movimiento" activado en el sistema no hay animaciones, partículas ni inclinación.
 - En móvil los nombres de la tira se ocultan a la vista, pero los lectores de pantalla los leen.
 
 ## 5. Imágenes
@@ -61,7 +72,7 @@ La idea se parece a Unity: el HTML son los datos, el CSS es la vista y el atribu
 
 ## 8. Pruebas
 
-`tests/site.test.js` abre el sitio en un navegador real y comprueba: sin scroll horizontal en 360, 768 y 1280 px, teclado, links compartibles, movimiento reducido, lectura sin JavaScript, peso de la primera pantalla en móvil (menos de 250 KB) y página 404.
+`tests/site.test.js` abre el sitio en un navegador real y comprueba: sin scroll horizontal en 360, 768 y 1280 px, teclado, links compartibles, movimiento reducido, arte sin deformar, deslizar en móvil, lectura sin JavaScript, peso de la primera pantalla en móvil (menos de 250 KB) y página 404.
 
 ## 9. Sin analíticas por ahora
 
