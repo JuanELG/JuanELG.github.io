@@ -5,6 +5,7 @@
   const roster = document.querySelector('.roster');
   const tabs = [...roster.querySelectorAll('[role="tab"]')];
   const games = [...document.querySelectorAll('.game')];
+  const language = document.querySelector('.language');
   const themeColor = document.querySelector('meta[name="theme-color"]');
 
   let chosen = null; // updated at once, even while a transition is still drawing
@@ -21,6 +22,7 @@
       tab.setAttribute('aria-selected', String(isSelected));
       tab.tabIndex = isSelected ? 0 : -1; // one Tab stop; the arrows move inside
     });
+    language.hash = id; // the other language opens on the same game
     themeColor.content = getComputedStyle(root).getPropertyValue('--field').trim();
     return true;
   };
