@@ -27,7 +27,7 @@ El sitio se construyó con ayuda de IA (Claude Code): escribió el código y las
 
 La idea se parece a Unity: el HTML son los datos, el CSS es la vista y el atributo es el estado único que la vista observa.
 
-**Para agregar un juego:** una línea de colores en `css/site.css`, y un botón y un `article` en `index.html`.
+**Para agregar un juego:** una línea de colores en `css/site.css`, un botón y un `article` en `index.html`, y sus textos en `i18n/es.json`.
 
 ### Animaciones y sensación de juego
 
@@ -39,6 +39,15 @@ Todo lo decorativo está en `js/feel.js`. Si ese archivo falla, el sitio funcion
 - **Puntero propio:** es una imagen de cursor del CSS, no un elemento que persigue al ratón, para que no tenga retraso. Si el navegador no la admite, usa el normal.
 - **En móvil:** se cambia de juego deslizando el arte.
 - **Alternativa descartada:** una librería de animación como GSAP. Lo que se necesitaba cabe en un archivo corto.
+
+### Inglés y español
+
+- **Opciones:** cambiar los textos con JavaScript en una sola página; mantener dos páginas a mano; generar la segunda página.
+- **Elegido:** generar `es/index.html` a partir de `index.html` y las traducciones de `i18n/es.json`, con `node tools/build-es.js`.
+- **Por qué:** cada idioma tiene su propia dirección (`/` y `/es/`), así que Google la encuentra y LinkedIn muestra el título en el idioma del link que se comparte. Funciona sin JavaScript y el diseño se edita una sola vez.
+- El programa se detiene si falta una traducción, y una prueba falla si alguien cambia un texto y olvida generar la página.
+- El sitio abre en inglés, porque es el idioma de la mayoría de los reclutadores. No se redirige según el navegador: quien recibe un link ve lo que se le envió.
+- Al cambiar de idioma se conserva el juego elegido.
 
 ## 4. Accesibilidad
 
