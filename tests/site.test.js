@@ -49,6 +49,26 @@ for (const width of [360, 768, 1280]) {
   });
 }
 
+test('game art keeps its proportions and is never cropped, at any window size', async () => {
+  const page = await open();
+  for (const [width, height] of [[360, 640], [700, 900], [761, 600], [1024, 768], [1280, 720], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    for (const game of GAMES) {
+      await page.click(`#tab-${game}`);
+      const art = await page.locator('.selected .art').evaluate(async (img) => {
+        await img.decode();
+        const frame = img.parentElement.getBoundingClientRect();
+        return { shown: img.offsetWidth / img.offsetHeight, real: img.naturalWidth / img.naturalHeight, width: img.offsetWidth, fits: img.offsetWidth <= frame.width + 1 && img.offsetHeight <= frame.height + 1 };
+      });
+      const where = `${game} at ${width}x${height}`;
+      assert.ok(Math.abs(art.shown / art.real - 1) < 0.01, `${where} is stretched: ${art.shown} vs ${art.real}`);
+      assert.ok(art.fits, `${where} overflows its frame`);
+      assert.ok(art.width >= 170, `${where} is too small: ${art.width}px`);
+    }
+  }
+  await page.close();
+});
+
 test('clicking a game shows only that game, recolours the page and updates the URL', async () => {
   const page = await open();
   assert.deepEqual(await visibleTitles(page), ['Mexican Ninja']);
