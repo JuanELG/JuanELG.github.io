@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en" data-game="mexican-ninja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juan Leal, Unity and C# game engineer</title>
+<meta name="description" content="Unity and C# game engineer in Medellín, Colombia. 7+ years building mobile, PC, AR and WebGL games: gameplay, backend, live ops and SDK integration. Available for remote work.">
+<meta name="theme-color" content="#2c1b52">
+<link rel="canonical" href="https://juanelg.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://juanelg.github.io/">
+<meta property="og:title" content="Juan Leal, Unity and C# game engineer">
+<meta property="og:description" content="7+ years building mobile, PC, AR and WebGL games: gameplay, backend, live ops and SDK integration. Available for remote work.">
+<meta property="og:image" content="https://juanelg.github.io/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Juan Leal, Unity and C# game engineer, next to art from four of his games">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/unbounded-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="js/selector.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#what-i-do">Skip the game selector</a>
+
+<main>
+<div class="select-screen">
+  <header class="top">
+    <p class="name">Juan Leal</p>
+    <nav aria-label="Main">
+      <a href="#games">Games</a>
+      <a href="#what-i-do">What I do</a>
+      <a href="#experience">Experience</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <section class="intro">
+    <h1>I build games in Unity and C#.</h1>
+    <p>7+ years on mobile, PC, AR and WebGL projects, from gameplay to backend. Based in Medellín, Colombia. Available now for remote work.</p>
+    <a class="button quiet" href="#contact">Get in touch</a>
+  </section>
+
+  <!-- Every game lives here as plain HTML. selector.js only chooses which one is visible. -->
+  <section class="games" id="games" aria-label="Games">
+    <div class="roster" role="tablist" aria-label="Choose a game">
+      <button role="tab" id="tab-mexican-ninja" aria-controls="panel-mexican-ninja" data-game="mexican-ninja"><img src="img/mexican-ninja-thumb.webp" alt="" width="400" height="200"><span>Mexican Ninja</span></button>
+      <button role="tab" id="tab-zomvilles" aria-controls="panel-zomvilles" data-game="zomvilles"><img src="img/zomvilles-thumb.webp" alt="" width="400" height="200"><span>Zomvilles</span></button>
+      <button role="tab" id="tab-helix-tower" aria-controls="panel-helix-tower" data-game="helix-tower"><img src="img/helix-tower-thumb.webp" alt="" width="400" height="200"><span>Helix Tower 3D</span></button>
+      <button role="tab" id="tab-dumb-choices" aria-controls="panel-dumb-choices" data-game="dumb-choices"><img src="img/dumb-choices-thumb.webp" alt="" width="400" height="200"><span>Dumb Ways to Die: Dumb Choices</span></button>
+    </div>
+
+    <article class="game" data-game="mexican-ninja">
+      <img class="art" src="img/mexican-ninja-1200.webp" srcset="img/mexican-ninja-640.webp 640w, img/mexican-ninja-1200.webp 1200w" sizes="(max-width: 760px) 100vw, 56vw" width="1200" height="686" fetchpriority="high" alt="Mexican Ninja key art: a swordsman in a wide hat faces a gang of enemies under a full moon">
+      <div class="info" id="panel-mexican-ninja">
+        <h2>Mexican Ninja</h2>
+        <p class="role">Game engineer, Amber</p>
+        <p>2.5D roguelike beat ’em up for PC and consoles, released in August 2026. I worked on gameplay systems, architecture and editor tools.</p>
+        <a class="button" href="https://store.steampowered.com/app/3764970/Mexican_Ninja/">See it on Steam</a>
+      </div>
+    </article>
+
+    <article class="game" data-game="zomvilles">
+      <img class="art" src="img/zomvilles-1200.webp" srcset="img/zomvilles-640.webp 640w, img/zomvilles-1200.webp 1200w" sizes="(max-width: 760px) 100vw, 56vw" width="1200" height="1671" loading="lazy" alt="Zomvilles key art: three farm defenders surrounded by green zombies">
+      <div class="info" id="panel-zomvilles">
+        <h2>Zomvilles</h2>
+        <p class="role">Tech lead and backend Unity developer, Pixie Meta</p>
+        <p>Farm defense shooter for mobile. I built the PlayFab backend: login, economy, analytics, consent and localization.</p>
+        <a class="button" href="https://apps.apple.com/ph/app/zomvilles-zombie-survival-rpg/id6479643367">See it on the App Store</a>
+      </div>
+    </article>
+
+    <article class="game" data-game="helix-tower">
+      <img class="art" src="img/helix-tower-1200.webp" srcset="img/helix-tower-640.webp 640w, img/helix-tower-1200.webp 1200w" sizes="(max-width: 760px) 100vw, 56vw" width="1200" height="1330" loading="lazy" alt="Helix Tower 3D key art: a ball drops through a spiral tower in space">
+      <div class="info" id="panel-helix-tower">
+        <h2>Helix Tower 3D</h2>
+        <p class="role">Tech lead and backend Unity developer, Pixie Meta</p>
+        <p>Hyper-casual arcade game for Android. I worked on core gameplay, the PlayFab backend, ads, in-app purchases and analytics.</p>
+        <a class="button" href="https://play.google.com/store/apps/details?id=com.pixiemeta.phasetower">See it on Google Play</a>
+      </div>
+    </article>
+
+    <article class="game" data-game="dumb-choices">
+      <img class="art" src="img/dumb-choices-1200.webp" srcset="img/dumb-choices-640.webp 640w, img/dumb-choices-1200.webp 937w" sizes="(max-width: 760px) 100vw, 56vw" width="937" height="933" loading="lazy" alt="Dumb Choices key art: a pink character with yellow hair hesitates at a fork in the road">
+      <div class="info" id="panel-dumb-choices">
+        <h2>Dumb Ways to&nbsp;Die: <br>Dumb Choices</h2>
+        <p class="role">Game programmer, Madbricks</p>
+        <p>Choice-based adventure for mobile. I joined during live ops, as a programmer on the live game. No longer on Google Play.</p>
+        <a class="button" href="https://www.youtube.com/watch?v=ruLqqP5Dom4">Watch the video</a>
+      </div>
+    </article>
+  </section>
+</div>
+
+<section class="band more" aria-labelledby="more-title">
+  <h2 id="more-title">More work</h2>
+  <ul>
+    <li><h3>Tugó</h3><p>Shopping app for the Colombian furniture store Tugó, where customers could browse and order products and preview them in AR on their phone. No longer on Google Play. At Tangible.</p></li>
+    <li><h3>Ruta del Autocuidado</h3><p>WebGL memory game published by the Medellín Metro during the pandemic. At Amazing Soul.</p></li>
+    <li><h3>Frontline Scavengers (unreleased)</h3><p>Four-player brawler. I helped take it from local play to online with Photon. At Amazing Soul. <a href="https://amazingsoulgames.itch.io/frontline-scavengers">See it on itch.io</a></p></li>
+    <li><h3>Hyper-casual games</h3><p>At Madbricks.</p></li>
+  </ul>
+</section>
+
+<section class="band skills" id="what-i-do" aria-labelledby="skills-title" tabindex="-1">
+  <h2 id="skills-title">What I do</h2>
+  <dl>
+    <div><dt>Gameplay</dt><dd>Mechanics, game feel and playable prototypes in 2D and 3D.</dd></div>
+    <div><dt>Backend and live ops</dt><dd>PlayFab and Firebase: login, economy, analytics and remote configuration.</dd></div>
+    <div><dt>SDKs and monetization</dt><dd>AdMob, Unity IAP, Facebook, Kochava and consent with Usercentrics.</dd></div>
+    <div><dt>Multiplayer</dt><dd>Photon PUN, Photon Chat and Netcode for GameObjects.</dd></div>
+    <div><dt>Fixes and tools</dt><dd>Crashes, build errors, mobile performance and editor tools for your team.</dd></div>
+  </dl>
+</section>
+
+<section class="band jobs" id="experience" aria-labelledby="jobs-title">
+  <h2 id="jobs-title">Experience</h2>
+  <ol>
+    <li><p class="when">Aug 2025 to Jun 2026</p><div><h3>Pixie Meta</h3><p>Tech lead and backend Unity developer. Led a team of four on two mobile games.</p></div></li>
+    <li><p class="when">2024 to Aug 2025</p><div><h3>Amber</h3><p>Game engineer.</p></div></li>
+    <li><p class="when">Oct 2022 to Aug 2024</p><div><h3>Madbricks</h3><p>Game programmer.</p></div></li>
+    <li><p class="when">Apr to Oct 2022</p><div><h3>Tangible</h3><p>Unity developer (AR).</p></div></li>
+    <li><p class="when">Jun to Dec 2021</p><div><h3>Unity Technologies</h3><p>Developer support intern. Reproduced and diagnosed engine bugs for studios.</p></div></li>
+    <li><p class="when">From Mar 2020</p><div><h3>Amazing Soul</h3><p>Junior game developer.</p></div></li>
+    <li><p class="when">2019 to 2020</p><div><h3>Freelance</h3><p>Game developer.</p></div></li>
+  </ol>
+</section>
+
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div>
+    <h2 id="contact-title">Have a game that needs an engineer?</h2>
+    <p>Tell me what you are building and where it is stuck. I speak Spanish and work in English.</p>
+    <p class="links">
+      <a class="button" href="https://www.linkedin.com/in/juaneleal">LinkedIn</a>
+      <a class="button" href="https://github.com/JuanELG">GitHub</a>
+    </p>
+  </div>
+  <img src="img/hoodie.svg" alt="" width="440" height="400" loading="lazy">
+</section>
+</main>
+<footer><p>Game art belongs to its studios.</p></footer>
+</body>
+</html>
