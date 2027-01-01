@@ -34,13 +34,16 @@ const open = async (options = {}, address = '/') => {
   await page.goto(url + address, { waitUntil: 'load' });
   return page;
 };
+// Selection lands a frame later when the browser animates it.
+const chosen = (page, game) => page.locator(`#tab-${game}[aria-selected="true"]`).waitFor({ timeout: 2000 });
+const pick = async (page, game) => { await page.click(`#tab-${game}`); await chosen(page, game); };
 const visibleTitles = (page) => page.locator('.game h2:visible').allTextContents();
 
 for (const width of [360, 768, 1280]) {
   test(`no horizontal scroll with any game at ${width}px`, async () => {
     const page = await open({ viewport: { width, height: 780 } });
     for (const game of GAMES) {
-      await page.click(`#tab-${game}`);
+      await pick(page, game);
       const overflow = await page.evaluate(() => Math.max(...[...document.body.querySelectorAll('*:not(.roster span):not(.skip)')].map((e) => e.getBoundingClientRect().right)) - innerWidth);
       assert.ok(overflow <= 0.5, `${game} sticks out ${overflow}px`);
     }
@@ -54,7 +57,7 @@ test('game art keeps its proportions and is never cropped, at any window size', 
   for (const [width, height] of [[360, 640], [700, 900], [761, 600], [1024, 768], [1280, 720], [1920, 1080]]) {
     await page.setViewportSize({ width, height });
     for (const game of GAMES) {
-      await page.click(`#tab-${game}`);
+      await pick(page, game);
       const art = await page.locator('.selected .art').evaluate(async (img) => {
         await img.decode();
         const frame = img.parentElement.getBoundingClientRect();
@@ -72,7 +75,7 @@ test('game art keeps its proportions and is never cropped, at any window size', 
 test('clicking a game shows only that game, recolours the page and updates the URL', async () => {
   const page = await open();
   assert.deepEqual(await visibleTitles(page), ['Mexican Ninja']);
-  await page.click('#tab-zomvilles');
+  await pick(page, 'zomvilles');
   assert.deepEqual(await visibleTitles(page), ['Zomvilles']);
   assert.equal(new URL(page.url()).hash, '#zomvilles');
   assert.equal(await page.getAttribute('meta[name="theme-color"]', 'content'), '#b23a12');
@@ -85,7 +88,7 @@ test('arrows, Home and End move through the roster and wrap around', async () =>
   for (const [key, expected] of [['ArrowLeft', 'dumb-choices'], ['ArrowRight', 'mexican-ninja'], ['End', 'dumb-choices'], ['Home', 'mexican-ninja']]) {
     await page.keyboard.press(key);
     assert.equal(await page.evaluate(() => document.activeElement.dataset.game), expected, key);
-    assert.equal(await page.locator('[aria-selected="true"]').getAttribute('data-game'), expected, key);
+    await chosen(page, expected);
   }
   assert.equal(await page.locator('.roster [tabindex="0"]').count(), 1);
   await page.close();
@@ -99,10 +102,51 @@ test('a shared link opens its game and an unknown one falls back to the first', 
   await shared.close(); await unknown.close();
 });
 
-test('reduced motion removes animations and transitions', async () => {
+test('picking games quickly ends on the last one', async () => {
+  const page = await open();
+  await page.evaluate(() => ['zomvilles', 'helix-tower', 'mexican-ninja'].forEach((game) => document.querySelector(`#tab-${game}`).click()));
+  await page.waitForFunction(() => !document.documentElement.classList.contains('opening'));
+  assert.deepEqual(await visibleTitles(page), ['Mexican Ninja']);
+  assert.deepEqual(page.failures, []);
+  await page.close();
+});
+
+test('the art tilts with the pointer and rests when it leaves', async () => {
+  const page = await open();
+  const tilt = () => page.evaluate(() => Number(document.querySelector('.select-screen').style.getPropertyValue('--tilt-x')));
+  await page.mouse.move(1200, 300);
+  await page.waitForTimeout(700);
+  assert.ok(await tilt() > 0.6);
+  await page.evaluate(() => document.querySelector('.select-screen').dispatchEvent(new PointerEvent('pointerleave')));
+  await page.waitForTimeout(900);
+  assert.ok(Math.abs(await tilt()) < 0.05);
+  await page.close();
+});
+
+test('swiping the art sideways changes the game on touch screens; scrolling does not', async () => {
+  const page = await open({ viewport: { width: 360, height: 740 }, hasTouch: true });
+  const swipe = (dx, dy) => page.evaluate(([dx, dy]) => {
+    const target = document.querySelector('.selected .art');
+    const at = (x, y) => new Touch({ identifier: 1, target, clientX: x, clientY: y });
+    target.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [at(180, 300)] }));
+    target.dispatchEvent(new TouchEvent('touchend', { bubbles: true, changedTouches: [at(180 + dx, 300 + dy)] }));
+  }, [dx, dy]);
+  await swipe(20, 160);
+  await chosen(page, 'mexican-ninja');
+  await swipe(-120, 10);
+  await chosen(page, 'zomvilles');
+  await swipe(120, 10);
+  await chosen(page, 'mexican-ninja');
+  await page.close();
+});
+
+test('reduced motion removes animations, particles and tilt', async () => {
   const page = await open({ reducedMotion: 'reduce' });
-  await page.click('#tab-zomvilles');
+  await pick(page, 'zomvilles');
+  await page.mouse.move(1200, 300);
   assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+  assert.equal(await page.locator('.particles').count(), 0);
+  assert.equal(await page.evaluate(() => document.querySelector('.select-screen').style.getPropertyValue('--tilt-x')), '');
   await page.close();
 });
 
