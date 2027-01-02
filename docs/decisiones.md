@@ -38,6 +38,7 @@ La idea se parece a Unity: el HTML son los datos, el CSS es la vista y el atribu
 ## 5. Imágenes
 
 - Los originales eran pequeños (de 239 a 518 px de ancho) y se veían borrosos. Se ampliaron con Real-ESRGAN, una herramienta gratuita de IA que aumenta la resolución. Puede inventar detalles mínimos, así que conviene cambiarlas si aparecen los originales de los estudios.
+- **Sin recortes que cambien.** Antes el arte llenaba su espacio y se cortaba distinto en cada ventana (`object-fit: cover`). Ahora cada juego declara su proporción (`--ratio`) y la imagen toma el mayor tamaño que cabe entera, con unidades de contenedor (`cqw` y `cqh`). Zomvilles y Helix Tower 3D parten de afiches verticales; se eligió a mano un encuadre cuadrado, que siempre es el mismo.
 - Hay dos tamaños de cada una en WebP y el navegador descarga el que necesita (`srcset`).
 - Al abrir se pide solo el arte del primer juego; los demás se descargan después, para que el cambio sea inmediato.
 - Todas declaran ancho y alto, así la página no salta al cargar.
@@ -53,6 +54,10 @@ La idea se parece a Unity: el HTML son los datos, el CSS es la vista y el atribu
 - `.nojekyll` le indica a GitHub que sirva los archivos tal como están.
 - `404.html` usa rutas que empiezan por `/`, porque GitHub lo muestra en direcciones de cualquier profundidad.
 - **Para deshacer una publicación:** revertir el commit en la rama principal.
+
+### Ramas
+
+- `main`: lo publicado. `develop`: lo aprobado que aún no se publica. Cada mejora tiene su rama y su PR hacia `develop`, y publicar es un PR de `develop` a `main`.
 
 ## 8. Pruebas
 
