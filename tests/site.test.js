@@ -5,6 +5,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
+const { build } = require('../tools/build-es.js');
 
 const ROOT = path.join(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
@@ -39,9 +40,9 @@ const chosen = (page, game) => page.locator(`#tab-${game}[aria-selected="true"]`
 const pick = async (page, game) => { await page.click(`#tab-${game}`); await chosen(page, game); };
 const visibleTitles = (page) => page.locator('.game h2:visible').allTextContents();
 
-for (const width of [360, 768, 1280]) {
-  test(`no horizontal scroll with any game at ${width}px`, async () => {
-    const page = await open({ viewport: { width, height: 780 } });
+for (const [width, address] of [[360, '/'], [768, '/'], [1280, '/'], [360, '/es/'], [1024, '/es/'], [1280, '/es/']]) {
+  test(`no horizontal scroll with any game at ${width}px on ${address}`, async () => {
+    const page = await open({ viewport: { width, height: 780 } }, address);
     for (const game of GAMES) {
       await pick(page, game);
       const overflow = await page.evaluate(() => Math.max(...[...document.body.querySelectorAll('*:not(.roster span):not(.skip)')].map((e) => e.getBoundingClientRect().right)) - innerWidth);
@@ -147,6 +148,26 @@ test('reduced motion removes animations, particles and tilt', async () => {
   assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
   assert.equal(await page.locator('.particles').count(), 0);
   assert.equal(await page.evaluate(() => document.querySelector('.select-screen').style.getPropertyValue('--tilt-x')), '');
+  await page.close();
+});
+
+test('the Spanish page is up to date with the English one', () => {
+  // build() also throws when a text lacks a translation.
+  assert.equal(fs.readFileSync(path.join(ROOT, 'es/index.html'), 'utf8'), build(), 'run: node tools/build-es.js');
+});
+
+test('changing language keeps the chosen game, both ways', async () => {
+  const page = await open();
+  await pick(page, 'zomvilles');
+  await page.click('.language');
+  await page.waitForURL('**/es/#zomvilles');
+  await chosen(page, 'zomvilles');
+  assert.equal(await page.getAttribute('html', 'lang'), 'es');
+  assert.equal(await page.textContent('h1'), 'Creo juegos en Unity y C#.');
+  await page.click('.language');
+  await page.waitForURL((url) => url.pathname === '/' && url.hash === '#zomvilles');
+  assert.equal(await page.textContent('h1'), 'I build games in Unity and C#.');
+  assert.deepEqual(page.failures, []);
   await page.close();
 });
 
