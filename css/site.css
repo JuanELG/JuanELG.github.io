@@ -1,0 +1,145 @@
+/* Portfolio of Juan Leal. Plain CSS, no build step. */
+
+@font-face { font-family: Unbounded; src: url(../fonts/unbounded-800.woff2) format("woff2"); font-weight: 800; font-display: swap; }
+@font-face { font-family: Figtree; src: url(../fonts/figtree.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+
+/* Each game owns two colours: the field that fills the screen and the roster strip.
+   To add a game, add one line here and one tab plus one article in index.html. */
+:root,
+[data-game="mexican-ninja"] { --field: #2c1b52; --strip: #1a0f38; }
+[data-game="zomvilles"]     { --field: #b23a12; --strip: #6e1f10; }
+[data-game="helix-tower"]   { --field: #2f2bb5; --strip: #1b1874; }
+[data-game="dumb-choices"]  { --field: #127565; --strip: #0b4b41; }
+
+:root {
+  --ink: #1c1530;
+  --gutter: clamp(18px, 4vw, 56px);
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.5 Figtree, system-ui, sans-serif; overflow-x: clip; }
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2 { font-family: Unbounded, system-ui, sans-serif; font-weight: 800; letter-spacing: -.03em; text-wrap: balance; }
+h3, dt { font-size: 19px; font-weight: 700; line-height: 1.3; }
+a { color: inherit; text-underline-offset: 3px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+img { display: block; }
+
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px var(--ink); border-radius: 6px; }
+[tabindex="-1"]:focus { outline: none; box-shadow: none; }
+
+.skip { position: absolute; left: var(--gutter); top: -80px; z-index: 2; background: #fff; color: var(--ink); padding: 12px 18px; font-weight: 700; }
+.skip:focus { top: 10px; }
+
+.button { display: inline-flex; align-items: center; min-height: 48px; padding: 10px 22px; border-radius: 6px; background: #fff; color: var(--ink); font-weight: 700; text-decoration: none; }
+.button:hover { background: var(--ink); color: #fff; }
+.button.quiet { background: none; color: #fff; border: 2px solid #fff; }
+.button.quiet:hover { background: #fff; color: var(--ink); }
+
+/* Select screen ---------------------------------------------------------- */
+
+.select-screen { background: var(--field); color: #fff; transition: background-color .35s; }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 26px; padding: 10px var(--gutter); font-weight: 700; }
+.name { margin-right: auto; font-size: 19px; }
+.top nav { display: flex; gap: 0 26px; }
+.top nav a { display: flex; align-items: center; min-height: 44px; text-decoration: none; }
+.top nav a:hover { text-decoration: underline; }
+
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 52ch) auto; align-items: center; gap: 8px 40px; padding: 8px var(--gutter) 24px; }
+.intro h1 { font-size: clamp(23px, 2.1vw, 32px); line-height: 1.15; }
+
+.game { background: var(--field); }
+.art { width: 100%; object-fit: cover; }
+.info { padding: 28px var(--gutter); }
+.info h2 { font-size: clamp(34px, 4.6vw, 68px); line-height: 1.02; }
+.info p { max-width: 46ch; }
+.info .role { font-weight: 700; font-size: 19px; line-height: 1.3; margin: 16px 0 8px; }
+.info .button { margin-top: 22px; }
+
+/* Without JavaScript the roster is hidden and the games simply stack. */
+.roster { display: none; }
+html:not(.js) .art { max-height: 420px; }
+
+.js .games { display: grid; grid-template: "info art" minmax(430px, 1fr) "roster roster" auto / minmax(0, .85fr) minmax(0, 1.15fr); }
+.js .select-screen { display: flex; flex-direction: column; min-height: min(100svh, 1000px); }
+.js .games { flex: 1; }
+.js .game { display: none; }
+.js .game.selected { display: contents; }
+.js .info { grid-area: info; align-self: center; }
+.js .art { grid-area: art; height: 100%; position: absolute; inset: 0; }
+.js .games { position: relative; }
+.js .roster {
+  grid-area: roster; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  padding: 14px var(--gutter); background: var(--strip); transition: background-color .35s;
+}
+
+.roster button { border: 0; background: none; padding: 0; text-align: left; font-weight: 700; font-size: 15px; line-height: 1.25; align-self: start; }
+.roster img { width: 100%; height: 92px; object-fit: cover; border-radius: 6px; border: 4px solid transparent; margin-bottom: 6px; opacity: .7; }
+.roster button:hover img { opacity: 1; }
+.roster [aria-selected="true"] img { opacity: 1; border-color: #fff; }
+
+/* The part of each image that must stay visible when it is cropped. */
+.game[data-game="mexican-ninja"] .art { object-position: 66% 50%; }
+.game[data-game="zomvilles"] .art { object-position: 50% 48%; }
+.game[data-game="helix-tower"] .art { object-position: 50% 12%; }
+.game[data-game="dumb-choices"] .art { object-position: 50% 60%; }
+
+/* Plays only after the visitor picks a game: the art wipes in from the roster side. */
+.picked .selected .art { animation: wipe .35s cubic-bezier(.2, .8, .2, 1); }
+@keyframes wipe { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+
+/* White sections --------------------------------------------------------- */
+
+.band { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 28px 48px; padding: clamp(52px, 7vw, 96px) var(--gutter) 0; max-width: 1400px; margin: auto; }
+.band h2 { font-size: clamp(27px, 2.7vw, 38px); line-height: 1.1; }
+.band p, .band dd { max-width: 62ch; }
+.more ul, .skills dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; }
+.more h3, .skills dt { margin-bottom: 4px; }
+.jobs { padding-bottom: clamp(52px, 7vw, 96px); }
+.jobs li { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0 32px; padding-bottom: 24px; }
+.jobs li:last-child { padding-bottom: 0; }
+.when { line-height: 1.45; font-variant-numeric: tabular-nums; }
+
+/* Contact keeps the colour of the game the visitor chose. */
+.contact { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: end; gap: 24px 48px; padding: clamp(44px, 6vw, 80px) var(--gutter) 0; background: var(--field); color: #fff; transition: background-color .35s; }
+.contact > div { align-self: center; padding-bottom: clamp(44px, 6vw, 80px); }
+.contact h1, .contact h2 { font-size: clamp(30px, 4vw, 56px); line-height: 1.06; }
+.contact p { margin-top: 18px; max-width: 46ch; }
+.links { display: flex; flex-wrap: wrap; gap: 12px; }
+.contact img { width: min(100%, 440px); height: auto; justify-self: center; }
+footer { background: var(--strip); color: #fff; padding: 18px var(--gutter); font-size: 15px; transition: background-color .35s; }
+
+/* 404 */
+.lost { min-height: 100svh; display: flex; flex-direction: column; background: var(--field); }
+.lost .contact { flex: 1; }
+
+@media (max-width: 1000px) {
+  .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .intro .button { display: none; } /* "Contact" in the navigation is right above */
+}
+
+@media (max-width: 760px) {
+  .top { padding-top: 12px; }
+  .top nav { width: 100%; gap: 0 20px; font-size: 16px; }
+  .intro { grid-template-columns: minmax(0, 1fr); padding-bottom: 18px; }
+  .js .games { grid-template: "art" clamp(210px, 58vw, 380px) "roster" auto "info" auto / minmax(0, 1fr); }
+  .js .roster { gap: 8px; padding-block: 10px; }
+  .roster img { height: auto; aspect-ratio: 1.35; margin: 0; border-width: 3px; }
+  .roster span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the title sits right below */
+  .js .info { align-self: start; padding-bottom: 36px; }
+  .js .select-screen { min-height: 0; }
+  .band, .more ul, .skills dl, .contact { grid-template-columns: minmax(0, 1fr); }
+  .more ul, .skills dl { gap: 24px; }
+  .jobs li { grid-template-columns: minmax(0, 1fr); }
+  .contact > div { padding-bottom: 0; }
+  .contact img { width: min(78%, 320px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
