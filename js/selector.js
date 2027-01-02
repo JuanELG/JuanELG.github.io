@@ -7,8 +7,11 @@
   const games = [...document.querySelectorAll('.game')];
   const themeColor = document.querySelector('meta[name="theme-color"]');
 
+  let chosen = null; // updated at once, even while a transition is still drawing
+
   const select = (id) => {
     if (!tabs.some((tab) => tab.dataset.game === id)) return false;
+    chosen = id;
 
     // The CSS reads this attribute to recolour the whole page.
     root.dataset.game = id;
@@ -22,11 +25,34 @@
     return true;
   };
 
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
   // A choice made by the visitor: animate it and make the address shareable.
   const pick = (tab) => {
-    root.classList.add('picked');
-    select(tab.dataset.game);
-    try { history.replaceState(null, '', `#${tab.dataset.game}`); } catch { /* sandboxed page */ }
+    const id = tab.dataset.game;
+    if (id === chosen) return;
+    chosen = id;
+    const box = tab.querySelector('img').getBoundingClientRect();
+    const origin = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+
+    const change = () => {
+      root.classList.add('picked');
+      select(id);
+      dispatchEvent(new CustomEvent('gamepicked', { detail: origin }));
+    };
+    // The new colour opens as a circle from the chosen thumbnail (see site.css).
+    // Browsers without view transitions just cross-fade the background.
+    if (document.startViewTransition && !calm.matches) {
+      root.style.setProperty('--from-x', `${origin.x}px`);
+      root.style.setProperty('--from-y', `${origin.y}px`);
+      root.classList.add('opening'); // the circle replaces the background fade
+      const transition = document.startViewTransition(change);
+      transition.ready.catch(() => { /* skipped: another game was picked meanwhile */ });
+      transition.finished.finally(() => { if (chosen === id) root.classList.remove('opening'); });
+    } else {
+      change();
+    }
+    try { history.replaceState(null, '', `#${id}`); } catch { /* sandboxed page */ }
   };
 
   games.forEach((game) => {
@@ -55,6 +81,22 @@
     tabs[target].focus();
     pick(tabs[target]);
   });
+
+  // On touch screens, swiping the art sideways moves to the next or previous game.
+  let swipeFrom = null;
+  const stage = document.querySelector('.games');
+  stage.addEventListener('touchstart', (event) => {
+    swipeFrom = event.target.closest('.art-frame') && event.touches.length === 1 ? event.touches[0] : null;
+  }, { passive: true });
+  stage.addEventListener('touchend', (event) => {
+    if (!swipeFrom) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - swipeFrom.clientX, dy = end.clientY - swipeFrom.clientY;
+    swipeFrom = null;
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const current = tabs.findIndex((tab) => tab.dataset.game === chosen);
+    pick(tabs[(current + (dx < 0 ? 1 : -1) + tabs.length) % tabs.length]);
+  }, { passive: true });
 
   // juanelg.github.io/#zomvilles opens with that game selected.
   const fromUrl = () => select(location.hash.slice(1));
