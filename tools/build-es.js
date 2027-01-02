@@ -8,7 +8,7 @@ const ROOT = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 
 // Names that stay the same in both languages.
-const SAME = new Set(['Juan Leal', 'Mexican Ninja', 'Zomvilles', 'Helix Tower 3D', 'Dumb Ways to Die: Dumb Choices', 'Dumb Ways to&nbsp;Die:', 'Dumb Choices', 'Tugó', 'Ruta del Autocuidado', 'Gameplay', 'Pixie Meta', 'Amber', 'Madbricks', 'Tangible', 'Unity Technologies', 'Amazing Soul', 'Freelance', 'LinkedIn', 'GitHub']);
+const SAME = new Set(['Juan Leal', 'Mexican Ninja', 'Zomvilles', 'Helix Tower 3D', 'Dumb Ways to Die: Dumb Choices', 'Dumb Ways to&nbsp;Die:', 'Dumb Choices', 'Tugó', 'Ruta del Autocuidado', 'Gameplay', 'Pixie Meta', 'Amber', 'Madbricks', 'Tangible', 'Unity Technologies', 'Amazing Soul', 'Freelance', 'LinkedIn', 'GitHub', 'juane.leal98@gmail.com']);
 
 const build = () => {
   const words = JSON.parse(read('i18n/es.json'));

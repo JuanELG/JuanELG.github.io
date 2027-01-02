@@ -171,6 +171,15 @@ test('changing language keeps the chosen game, both ways', async () => {
   await page.close();
 });
 
+test('contact shows the email as text and as a mail link, in both languages', async () => {
+  for (const address of ['/', '/es/']) {
+    const page = await open({}, address);
+    const email = page.locator('.contact a[href^="mailto:"]');
+    assert.equal(await email.getAttribute('href'), `mailto:${await email.textContent()}`);
+    await page.close();
+  }
+});
+
 test('without JavaScript every game can be read', async () => {
   const page = await open({ javaScriptEnabled: false });
   assert.equal(await page.locator('.game h2:visible').count(), GAMES.length);
